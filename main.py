@@ -19,7 +19,7 @@ A=[100+3*(i//4)+(8 if i//4==0 else 0) for i in range(32)]
 B=[100+3*(7-i//4)+(8 if i//4==7 else 0) for i in range(32)]
 K=[135+(6 if 1<i//4<6 and 1<2*(i%4)+i//4%2<6 else -8 if i//4 in(0,7) or 2*(i%4)+i//4%2 in(0,7) else 0) for i in range(32)]
 D=[(0,1),(2,3),(0,1,2,3)]
-CAP=20000
+CAP=6000
 
 def post(path,body):
  r=urllib.request.Request(ENV_URL+path,json.dumps(body).encode(),{'content-type':'application/json'})
