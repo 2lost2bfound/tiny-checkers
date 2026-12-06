@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/2lost2bfound/tiny-checkers/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 [![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/2lost2bfound/tiny-checkers/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
-A complete 8x8 English draughts engine in 3,904 bytes of Python: deterministic iterative-deepening alpha-beta with a 6,000-node budget a move, forced-capture continuations, capture/crown/killer/history move ordering, a small transposition table and a material/advancement/centre evaluation. It plays the house ladder over HTTP, one game after another, and never reads a clock.
+A complete 8x8 English draughts engine in 3,950 bytes of Python: deterministic iterative-deepening alpha-beta with a 6,000-node budget a move, forced-capture continuations, capture/crown/killer/history move ordering, a small transposition table and a material/advancement/centre/back-row evaluation. It plays the house ladder over HTTP, one game after another, and never reads a clock.
 
 ## Run it
 
