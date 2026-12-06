@@ -15,7 +15,11 @@ for i in range(32):
   if j>=0:
    z=N[j][d]
    if z>=0:M[i][z]=j
-BUD=100000
+A=[100+3*(i//4)+(8 if i//4==0 else 0) for i in range(32)]
+B=[100+3*(7-i//4)+(8 if i//4==7 else 0) for i in range(32)]
+K=[135+(6 if 1<i//4<6 and 1<2*(i%4)+i//4%2<6 else -8 if i//4 in(0,7) or 2*(i%4)+i//4%2 in(0,7) else 0) for i in range(32)]
+D=[(0,1),(2,3),(0,1,2,3)]
+CAP=20000
 
 def post(path,body):
  r=urllib.request.Request(ENV_URL+path,json.dumps(body).encode(),{'content-type':'application/json'})
@@ -23,32 +27,31 @@ def post(path,body):
   with urllib.request.urlopen(r) as f:return json.load(f)
  except urllib.error.HTTPError as e:sys.exit(f'{path}: HTTP {e.code} {e.read().decode(errors="replace")}')
 
+def cap(b,i,p,ds,pr,king,path,o,q,dep,N=N):
+ any=0
+ for d in ds:
+  j=N[i][d]
+  if j<0:continue
+  if q is not None and not b[j]:q.append((i,j))
+  z=N[j][d]
+  if z<0 or b[z] or b[j]*p>=0:continue
+  any=1;path.append(z)
+  if king or z//4!=pr:
+   e=b[j];b[i]=0;b[j]=0;b[z]=p
+   cap(b,z,p,ds,pr,king,path,o,None,dep+1)
+   b[z]=0;b[i]=p;b[j]=e
+  else:o.append(tuple(path))
+  path.pop()
+ if not any and dep:o.append(tuple(path))
+
 def gen(b,t):
- o=[];bb=list(b)
- def r(i,p,path):
-  any=0
-  for d in (range(4) if abs(p)==2 else (2,3) if p>0 else (0,1)):
-   j=N[i][d]
-   if j<0:continue
-   z=N[j][d]
-   if z<0 or bb[z] or bb[j]*p>=0:continue
-   any=1;q=path+(z,)
-   if abs(p)==1 and z//4==(7 if p>0 else 0):o.append(q)
-   else:
-    e=bb[j];bb[i]=0;bb[j]=0;bb[z]=p
-    r(z,p,q)
-    bb[z]=0;bb[i]=p;bb[j]=e
-  if not any and len(path)>1:o.append(path)
-  return any
- for i,p in enumerate(b):
-  if p*t>0:r(i,p,(i,))
- if o:return o
+ if type(b)!=list:b=list(b)
+ o=[];q=[]
  for i,p in enumerate(b):
   if p*t>0:
-   for d in (range(4) if abs(p)==2 else (2,3) if p>0 else (0,1)):
-    z=N[i][d]
-    if z>=0 and not b[z]:o.append((i,z))
- return o
+   king=p*p==4;ds=D[2] if king else D[1] if p>0 else D[0]
+   cap(b,i,p,ds,7 if p>0 else 0,king,[i],o,q,0)
+ return o or q
 
 def play(b,m):
  c=list(b);p=c[m[0]]
@@ -56,61 +59,58 @@ def play(b,m):
   j=M[a][z]
   if j>=0:c[j]=0
   c[a]=0;c[z]=p
- p=c[m[-1]]
- if abs(p)==1 and m[-1]//4==(7 if p>0 else 0):c[m[-1]]=p*2
- return tuple(c)
+ if p*p==1 and m[-1]//4==(7 if p>0 else 0):c[m[-1]]=p*2
+ return c
 
-def ev(b,t,no):
- s=0;n=0;m=[0,0];k=[0,0]
+def ev(b,t):
+ s=0;mb=mw=kb=kw=0
  for i,p in enumerate(b):
-  if not p:continue
-  n+=1;r=i//4;f=2*(i%4)+r%2
-  if abs(p)==1:
-   m[p>0]+=1
-   q=100+3*(r if p>0 else 7-r)+(8 if (p>0 and r==0) or (p<0 and r==7) else 0)
-  else:
-   k[p>0]+=1
-   q=135+(6 if 1<r<6 and 1<f<6 else -8 if r in(0,7) or f in(0,7) else 0)
-  s+=q if p>0 else -q
- d=(m[0]-m[1])*100+(k[0]-k[1])*135
+  if p==1:mb+=1;s+=A[i]
+  elif p==-1:mw+=1;s-=B[i]
+  elif p==2:kb+=1;s+=K[i]
+  elif p:kw+=1;s-=K[i]
+ n=mb+mw+kb+kw
+ d=(mb-mw)*100+(kb-kw)*135
  return (s+d*(24-n)//24+5)*t
 
 def choose(pos,legal):
  if len(legal)==1:return legal[0]
- p=pos.split();b=tuple(C[c] for c in p[0]);t=1 if p[1]=='b' else -1;no=int(p[2])
+ p=pos.split();b=[C[c] for c in p[0]];t=1 if p[1]=='b' else -1;no=int(p[2])
  ms=gen(b,t)
  if not ms:return legal[0]
- l=set(legal);nm=lambda m:''.join(S[i] for i in m)
- ms=[m for m in ms if nm(m) in l]
+ L=set(legal);nm=lambda m:''.join(S[i] for i in m)
+ ms=[m for m in ms if nm(m) in L]
  if not ms:return legal[0]
  if len(ms)==1:return nm(ms[0])
- T={};K=[None]*80;H=[0]*32;nodes=0;pv=None;best=ms[0]
- def order(ms,ply,first=None):
-  ms=sorted(ms,key=lambda m:(M[m[0]][m[1]]<0,-len(m) if M[m[0]][m[1]]>=0 else 0,not(abs(b[m[0]])==1 and m[-1]//4==(7 if t>0 else 0)),m!=first,m!=K[ply],-H[m[-1]]))
-  return ms
+ K1=[None]*64;K2=[None]*64;H=[0]*32;nodes=0;pv=None;best=ms[0];pr=7 if t>0 else 0
+ def order(ms,ply,bd,first=None):
+  k1=K1[ply];k2=K2[ply]
+  def ky(m):
+   c=M[m[0]][m[1]]>=0
+   return (0 if c else 1,-len(m) if c else 0,0 if bd[m[0]]*bd[m[0]]==1 and m[-1]//4==pr else 1,0 if m==first else 1,0 if m==k1 else 1,0 if m==k2 else 1,-H[m[-1]],m)
+  ms.sort(key=ky);return ms
  def ab(b,t,d,a,be,ply,no):
   nonlocal nodes
   nodes+=1
-  if nodes>BUD:raise EOFError
+  if nodes>CAP:raise EOFError
   if no>=40:return 0
   ms=gen(b,t)
   if not ms:return -90000+ply
-  if d<=0 and M[ms[0][0]][ms[0][1]]<0:return ev(b,t,no)
-  k=(b,t);tm=T.get(k);bm=None
-  for m in order(ms,ply,tm):
+  if d<=0 and (M[ms[0][0]][ms[0][1]]<0 or d<-2):return ev(b,t)
+  bm=None
+  if len(ms)>1:ms=order(ms,ply,b,K1[ply])
+  for m in ms:
    v=-ab(play(b,m),-t,d-1,-be,-a,ply+1,0 if M[m[0]][m[1]]>=0 else no+1)
    if v>a:
     a=v;bm=m
     if a>=be:break
-  if bm:
-   T[k]=bm
-   if len(T)>20000:T.clear()
-   if M[bm[0]][bm[1]]<0:K[ply]=bm;H[bm[-1]]+=d*d
+  if bm and M[bm[0]][bm[1]]<0:K2[ply]=K1[ply];K1[ply]=bm;H[bm[-1]]+=d*d
   return a
  for d in range(1,99):
   a=-10**9;bm=None
   try:
-   for m in order(ms,0,pv):
+   if len(ms)>1:ms=order(ms,0,b,pv)
+   for m in ms:
     v=-ab(play(b,m),-t,d-1,-10**9,-a,1,0 if M[m[0]][m[1]]>=0 else no+1)
     if v>a:a=v;bm=m
   except EOFError:break
