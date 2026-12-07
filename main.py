@@ -11,9 +11,9 @@ for i in T:
   j=q(r+x,f+y);z=q(r+2*x,f+2*y)
   if j>=0:Q[2][i].append((i,j));Q[d>1][i].append((i,j))
   if z>=0:M[i][z]=j;J[2][i].append((j,z));J[d>1][i].append((j,z))
-A=[100+3*(i>>2)+(8 if i<4 else 0)for i in T]
-B=[100+3*(7-(i>>2))+(8 if i>27 else 0)for i in T]
-K=[135+(6 if 1<i>>2<6 and 1<2*(i&3)+(i>>2&1)<6 else -8 if i>>2 in(0,7)or 2*(i&3)+(i>>2&1)in(0,7)else 0)for i in T]
+A=[100+4*(i>>2)+(8 if i<4 else 0)for i in T]
+B=[100+4*(7-(i>>2))+(8 if i>27 else 0)for i in T]
+K=[135+(6 if 1<i>>2<6 and 1<2*(i&3)+(i>>2&1)<6 else -14 if i>>2 in(0,7)or 2*(i&3)+(i>>2&1)in(0,7)else 0)for i in T]
 R=[[(i*5+q)*2654435761&0xffffffffffffffff for q in range(5)]for i in T]
 L=12000
 def F(p,b):
@@ -86,7 +86,7 @@ def C(s,l):
    v=0
    if w(m):
     for a,z in zip(m,m[1:]):v+=abs(b[M[a][z]])
-   return (1-w(m),-v,m!=x,m!=k1,-H[m[-1]],m)
+   return (m!=x,1-w(m),-v,m!=k1,-H[m[-1]],m)
   ms.sort(key=r);return ms
  def s(b,t,d,a,be,y,no,k):
   nonlocal n
